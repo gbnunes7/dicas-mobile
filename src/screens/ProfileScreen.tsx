@@ -1,7 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import {
-  Crown,
   Heart,
   HelpCircle,
   Info,
@@ -10,19 +9,14 @@ import {
   MessageCircle,
   Star,
   Trash,
-  User,
+  User
 } from "lucide-react-native";
-import {
-  Linking,
-  Text,
-  TouchableOpacity,
-  View
-} from "react-native";
+import { Linking, Text, TouchableOpacity, View } from "react-native";
 import MainContainer from "../components/global-components/MainContainer";
-import PlanCard from "../components/profile/PlanCard";
 import ProfileMenuItem from "../components/profile/profile-menu-item";
 import useAuth from "../hooks/useAuth";
 import useFAQ from "../hooks/useFAQ";
+import useUsers from "../hooks/useUsers";
 import { projectConstants } from "../utils/constants";
 
 const ProfileScreen = () => {
@@ -108,6 +102,10 @@ const ProfileScreen = () => {
 
   const userEmail = user?.email || "";
 
+  const { useDeleteAccountUser } = useUsers();
+
+  const deleteAccountMutation = useDeleteAccountUser();
+
   return (
     <MainContainer scrollEnabled={true}>
       <View className="bg-[#FF6B47] rounded-b-3xl p-6 items-center w-full">
@@ -120,22 +118,7 @@ const ProfileScreen = () => {
         </Text>
       </View>
 
-      <View className="mt-6 w-full">
-        <PlanCard
-          plan="Plano Gratuito"
-          upgradeLabel="Fazer upgrade"
-          description="Acesso a cupons básicos"
-          used={25}
-          total={100}
-          restanteLabel="Restante"
-          onUpgrade={() => {
-            router.push("/(main)/(profile)/Plans");
-          }}
-          icon={Crown}
-        />
-      </View>
-
-      <View className="w-full">
+      <View className="w-full mt-4">
         <View className="bg-white rounded-2xl shadow-sm p-2 border border-gray-100">
           {MENU_ITEMS.map((item, idx) => (
             <ProfileMenuItem
@@ -152,6 +135,7 @@ const ProfileScreen = () => {
       <TouchableOpacity
         className="mt-8 mb-6 items-center p-4"
         activeOpacity={0.7}
+        onPress={() => deleteAccountMutation.mutate(user?.id!)}
       >
         <View className="flex-row items-center gap-2">
           <Trash size={18} color="#EF4444" />

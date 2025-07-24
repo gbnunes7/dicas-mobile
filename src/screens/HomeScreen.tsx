@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import {
   ActivityIndicator,
+  Alert,
   Image,
   ScrollView,
   Text,
@@ -37,17 +38,21 @@ const HomeScreen = () => {
           Bem-vindo,{" "}
           <Text className="text-[#FF6B47] font-bold">{user?.name}!</Text>
         </Text>
-        <Text className="text-xl text-center text-[#666666]">
-          Assine para ser um membro e aproveite os benefícios exclusivos!
-        </Text>
-        <TouchableOpacity
-          className="bg-[#FF6B47] rounded-full py-3 px-10 w-full mb-4 mt-4 shadow-lg"
-          onPress={() => router.push("/(main)/(profile)/Plans")}
-        >
-          <Text className="text-white text-center text-xl font-bold">
-            CLIQUE AQUI PARA ASSINAR
-          </Text>
-        </TouchableOpacity>
+        {!user?.is_plan_active && (
+          <>
+            <Text className="text-xl text-center text-[#666666]">
+              Assine para ser um membro e aproveite os benefícios exclusivos!
+            </Text>
+            <TouchableOpacity
+              className="bg-[#FF6B47] rounded-full py-3 px-10 w-full mb-4 mt-4 shadow-lg"
+              onPress={() => router.push("/(main)/(profile)/Plans")}
+            >
+              <Text className="text-white text-center text-xl font-bold">
+                CLIQUE AQUI PARA ASSINAR
+              </Text>
+            </TouchableOpacity>
+          </>
+        )}
       </View>
 
       {isLoading ? (
@@ -68,6 +73,12 @@ const HomeScreen = () => {
             </Text>
             <TouchableOpacity
               onPress={() => {
+                if (!user?.is_plan_active)
+                  return Alert.alert(
+                    "Atenção",
+                    "Você precisa ser um membro ativo para acessar os cupons.",
+                    [{ text: "OK" }]
+                  );
                 if (highlitedCoupon?.id) {
                   router.push({
                     pathname: "/CouponsDetail",
@@ -98,6 +109,12 @@ const HomeScreen = () => {
               <TouchableOpacity
                 key={item.id}
                 onPress={() => {
+                  if (!user?.is_plan_active)
+                    return Alert.alert(
+                      "Atenção",
+                      "Você precisa ser um membro ativo para acessar os cupons.",
+                      [{ text: "OK" }]
+                    );
                   if (highlitedCoupon?.id) {
                     router.push({
                       pathname: "/CouponsDetail",
@@ -110,6 +127,12 @@ const HomeScreen = () => {
                   image={item.enterprise.image_url || ""}
                   name={item.enterprise.name}
                   onPress={() => {
+                    if (!user?.is_plan_active)
+                      return Alert.alert(
+                        "Atenção",
+                        "Você precisa ser um membro ativo para acessar os cupons.",
+                        [{ text: "OK" }]
+                      );
                     router.push({
                       pathname: "/CouponsDetail",
                       params: { id: item.id.toString() },

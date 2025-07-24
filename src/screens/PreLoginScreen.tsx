@@ -1,6 +1,7 @@
 import { Image, Text, View } from "react-native";
 import PreLoginRegisterForm from "../components/auth/PreLoginRegisterForm";
 import MainContainer from "../components/global-components/MainContainer";
+import { termsUrl } from "../utils/constants";
 
 const PreLoginScreen = () => {
   return (
@@ -27,7 +28,7 @@ const PreLoginScreen = () => {
             onPress={() => {
               // @ts-ignore
               Linking.openURL(
-                process.env.EXPO_PUBLIC_URL_USE_TERMS as string,
+                termsUrl as string,
                 "_blank"
               );
             }}

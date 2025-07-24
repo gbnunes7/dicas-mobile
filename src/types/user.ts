@@ -1,6 +1,7 @@
 export interface User {
   id: number;
   name: string;
+  is_plan_active: boolean;
   email: string;
   cpf: string;
   password_hash: string;
@@ -19,6 +20,7 @@ export interface User {
   neighborhood: string;
   city: string;
   state: string;
+  savings_balance: number;
   createdAt: string;
   updatedAt: string;
 }

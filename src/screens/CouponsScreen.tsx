@@ -3,6 +3,7 @@ import { Bell, Search } from "lucide-react-native";
 import { useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Image,
   Text,
@@ -174,12 +175,18 @@ const CouponsScreen = () => {
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => (
             <TouchableOpacity
-              onPress={() =>
+              onPress={() => {
+                if (!user?.is_plan_active)
+                  return Alert.alert(
+                    "Atenção",
+                    "Você precisa ser um membro ativo para acessar os cupons.",
+                    [{ text: "OK" }]
+                  );
                 router.push({
                   pathname: "/CouponsDetail",
                   params: { id: item.id.toString() },
-                })
-              }
+                });
+              }}
             >
               <DiscountCard
                 benefit={item.benefit}

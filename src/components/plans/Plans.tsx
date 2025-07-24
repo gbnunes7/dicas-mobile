@@ -1,7 +1,12 @@
 import { Check } from "lucide-react-native";
 import { Text, TouchableOpacity, View } from "react-native";
+import Purchases, { PurchasesPackage } from "react-native-purchases";
 
-const PlanCardPremium = ({ onSelect }: { onSelect: () => void }) => {
+interface PlanCardProps {
+  pkg: PurchasesPackage;
+}
+
+const PlanCardRevenueCat = ({ pkg }: PlanCardProps) => {
   const benefits = [
     "Cupons ilimitados",
     "Economia até 50%",
@@ -10,18 +15,37 @@ const PlanCardPremium = ({ onSelect }: { onSelect: () => void }) => {
     "Atendimento prioritário",
   ];
 
+  const handleSelect = async () => {
+    try {
+      const purchaseInfo = await Purchases.purchasePackage(pkg);
+      console.log("✅ Compra realizada:", purchaseInfo);
+    } catch (e: any) {
+      if (!e.userCancelled) {
+        console.log("❌ Erro ao comprar:", e);
+      } else {
+        console.log("🟡 Compra cancelada pelo usuário.");
+      }
+    }
+  };
+
   return (
     <View className="w-full rounded-2xl bg-white border border-gray-200 overflow-hidden">
       <View className="bg-[#FF6B47] px-4 py-4 flex-row justify-between items-center">
         <View>
-          <Text className="text-white text-2xl font-semibold">Plano Premium</Text>
+          <Text className="text-white text-2xl font-semibold">
+            {pkg.product.title || "Plano Premium"}
+          </Text>
           <Text className="text-white text-base opacity-90">
-            Para os maiores descontos
+            {pkg.product.description || "Para os maiores descontos"}
           </Text>
         </View>
         <View className="items-end">
-          <Text className="text-white text-xl font-bold">R$ 19,90</Text>
-          <Text className="text-white text-xs opacity-90">/mês</Text>
+          <Text className="text-white text-xl font-bold">
+            {pkg.product.priceString}
+          </Text>
+          <Text className="text-white text-xs opacity-90">
+            {pkg.product.subscriptionPeriod?.includes("month") || pkg.product.subscriptionPeriod?.includes("MONTH") ? "/mês" : "/ano"}
+          </Text>
         </View>
       </View>
 
@@ -35,7 +59,7 @@ const PlanCardPremium = ({ onSelect }: { onSelect: () => void }) => {
       </View>
 
       <TouchableOpacity
-        onPress={onSelect}
+        onPress={handleSelect}
         activeOpacity={0.9}
         className="bg-[#FF6B47] mx-4 my-4 rounded-md py-3"
       >
@@ -47,4 +71,4 @@ const PlanCardPremium = ({ onSelect }: { onSelect: () => void }) => {
   );
 };
 
-export default PlanCardPremium;
+export default PlanCardRevenueCat;

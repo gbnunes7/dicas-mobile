@@ -12,11 +12,17 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.dicasgrandetijuca",
       "infoPlist": {
-        "UIBackgroundModes": ["remote-notification"]
+        "NSCameraUsageDescription": "Este aplicativo precisa acessar a câmera para que você possa tirar fotos ou escanear códigos.",
+        "NSLocationWhenInUseUsageDescription": "Este aplicativo precisa acessar sua localização para fornecer recomendações locais.",
+        "UIBackgroundModes": ["remote-notification", "remote-notification"],
+        "ITSAppUsesNonExemptEncryption": false
       },
       "entitlements": {
         "aps-environment": "development",
-        "com.apple.security.application-groups": ["group.com.dicasgrandetijuca.onesignal"]
+        "com.apple.security.application-groups": [
+          "group.com.dicasgrandetijuca.onesignal",
+          "group.com.dicasgrandetijuca.onesignal"
+        ]
       }
     },
     "android": {
@@ -43,7 +49,6 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      // "expo-barcode-scanner",
       [
         "onesignal-expo-plugin",
         {
@@ -52,7 +57,31 @@
       ]
     ],
     "extra": {
-      "oneSignalAppId": "a2c332b9-f814-4d24-933a-1d11870d5933"
+       "apiUrl": "https://dicas-grande-tijuca.onrender.com/api/v1/",
+      // "apiUrl": "http://192.168.1.64:3333/api/v1",
+      "urlUseTerms": "https://example.com/use-terms",
+      "oneSignalAppId": "a2c332b9-f814-4d24-933a-1d11870d5933",
+      "router": {},
+      "eas": {
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "targetName": "OneSignalNotificationServiceExtension",
+                  "bundleIdentifier": "com.dicasgrandetijuca.OneSignalNotificationServiceExtension",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.com.dicasgrandetijuca.onesignal"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "projectId": "24dac205-528f-4582-b3eb-f2fde86ecf3d"
+      }
     },
     "experiments": {
       "typedRoutes": true

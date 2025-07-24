@@ -1,6 +1,7 @@
 import { Image, Linking, Text, View } from "react-native";
 import LoginRegisterForm from "../components/auth/LoginForm";
 import MainContainer from "../components/global-components/MainContainer";
+import { termsUrl } from "../utils/constants";
 
 const LoginScreen = () => {
   return (
@@ -23,7 +24,7 @@ const LoginScreen = () => {
             className="text-[#FF6B47] font-bold underline"
             onPress={() => {
               // @ts-ignore
-              Linking.openURL(process.env.EXPO_PUBLIC_URL_USE_TERMS as string, "_blank");
+              Linking.openURL(termsUrl, "_blank");
             }}
           >
             termos de uso

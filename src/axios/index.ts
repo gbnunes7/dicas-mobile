@@ -1,7 +1,8 @@
 import axios from "axios";
+import { apiUrl } from "../utils/constants";
 
 const axiosInstance = axios.create({
-    baseURL: process.env.EXPO_PUBLIC_API_URL
+    baseURL: apiUrl
 });
 
 export default axiosInstance;
