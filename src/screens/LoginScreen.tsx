@@ -1,7 +1,6 @@
-import { Image, Linking, Text, View } from "react-native";
+import { Image, Text, View } from "react-native";
 import LoginRegisterForm from "../components/auth/LoginForm";
 import MainContainer from "../components/global-components/MainContainer";
-import { termsUrl } from "../utils/constants";
 
 const LoginScreen = () => {
   return (
@@ -18,19 +17,6 @@ const LoginScreen = () => {
           abaixo.
         </Text>
         <LoginRegisterForm />
-        <Text className="text-lg text-center text-[#666666]">
-          Novos usuários ao se cadastrar estarão de acordo com os nossos{" "}
-          <Text
-            className="text-[#FF6B47] font-bold underline"
-            onPress={() => {
-              // @ts-ignore
-              Linking.openURL(termsUrl, "_blank");
-            }}
-          >
-            termos de uso
-          </Text>
-          .
-        </Text>
       </View>
     </MainContainer>
   );

@@ -19,6 +19,9 @@ const HomeScreen = () => {
   const { useActiveCouponsQuery } = useCoupons();
   const { data: coupons, isLoading } = useActiveCouponsQuery();
   const router = useRouter();
+  
+  // Verifica status do plano direto do backend (user.is_plan_active)
+  const isPlanActive = user?.is_plan_active ?? false;
 
   const recommendationsCoupons = coupons
     ?.sort((a, b) => b.number_of_recommendations - a.number_of_recommendations)
@@ -38,7 +41,7 @@ const HomeScreen = () => {
           Bem-vindo,{" "}
           <Text className="text-[#FF6B47] font-bold">{user?.name}!</Text>
         </Text>
-        {!user?.is_plan_active && (
+        {!isPlanActive && (
           <>
             <Text className="text-xl text-center text-[#666666]">
               Assine para ser um membro e aproveite os benefícios exclusivos!
@@ -73,7 +76,7 @@ const HomeScreen = () => {
             </Text>
             <TouchableOpacity
               onPress={() => {
-                if (!user?.is_plan_active)
+                if (!isPlanActive)
                   return Alert.alert(
                     "Atenção",
                     "Você precisa ser um membro ativo para acessar os cupons.",
@@ -103,13 +106,18 @@ const HomeScreen = () => {
         <Text className="text-center text-[#999] mb-4">
           cupons mais recomendados.
         </Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View className="flex-row gap-4 px-1 flex-1">
+        <ScrollView 
+          horizontal 
+          showsHorizontalScrollIndicator={false}
+          nestedScrollEnabled={true}
+          scrollEnabled={true}
+        >
+          <View className="flex-row gap-4 px-1">
             {recommendationsCoupons?.map((item) => (
               <TouchableOpacity
                 key={item.id}
                 onPress={() => {
-                  if (!user?.is_plan_active)
+                  if (!isPlanActive)
                     return Alert.alert(
                       "Atenção",
                       "Você precisa ser um membro ativo para acessar os cupons.",
@@ -127,7 +135,7 @@ const HomeScreen = () => {
                   image={item.enterprise.image_url || ""}
                   name={item.enterprise.name}
                   onPress={() => {
-                    if (!user?.is_plan_active)
+                    if (!isPlanActive)
                       return Alert.alert(
                         "Atenção",
                         "Você precisa ser um membro ativo para acessar os cupons.",

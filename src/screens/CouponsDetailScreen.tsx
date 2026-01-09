@@ -8,8 +8,8 @@ import {
   View,
 } from "react-native";
 import CustomDiscountCard from "../components/coupons/CustomDiscountCard";
+import ModalChooseCouponMethod from "../components/coupons/ModalChooseCouponMethod";
 import { ModalScanner } from "../components/coupons/ModalCouponScanner";
-import ModalUseCoupon from "../components/coupons/ModalUseCoupon";
 import ModalUseCouponOnline from "../components/coupons/ModalUseCouponOnline";
 import MainContainer from "../components/global-components/MainContainer";
 import useAuth from "../hooks/useAuth";
@@ -22,6 +22,8 @@ type CouponDetailsScreenProps = { id: number };
 const CouponDetailsScreen: React.FC<CouponDetailsScreenProps> = ({ id }) => {
   const [coupon, setCoupon] = useState<CouponResponse | null | undefined>(null);
   const [isModalScannerVisible, setIsModalScannerVisible] = useState(false);
+  const [isModalChooseMethodVisible, setIsModalChooseMethodVisible] = useState(false);
+  const [scannerMode, setScannerMode] = useState<"scan" | "manual">("scan");
 
   const {
     useActiveCouponsQuery,
@@ -43,7 +45,6 @@ const CouponDetailsScreen: React.FC<CouponDetailsScreenProps> = ({ id }) => {
 
   const [isFavorited, setIsFavorited] = useState(false);
   const [isRecommended, setIsRecommended] = useState(false);
-  const [isModalVisible, setIsModalVisible] = useState(false);
   const [isModalOnlineVisible, setIsModalOnlineVisible] = useState(false);
 
   const { useRedeemCoupon } = useCoupons();
@@ -54,8 +55,21 @@ const CouponDetailsScreen: React.FC<CouponDetailsScreenProps> = ({ id }) => {
     if (coupon.type_of_coupon === "Cupom Online") {
       setIsModalOnlineVisible((prev) => !prev);
     } else {
-      setIsModalVisible((prev) => !prev);
+      // Para cupom físico, mostra primeiro a tela de escolha
+      setIsModalChooseMethodVisible(true);
     }
+  };
+
+  const handleChooseManual = () => {
+    setIsModalChooseMethodVisible(false);
+    setScannerMode("manual");
+    setIsModalScannerVisible(true);
+  };
+
+  const handleChooseScan = () => {
+    setIsModalChooseMethodVisible(false);
+    setScannerMode("scan");
+    setIsModalScannerVisible(true);
   };
 
   const handleToggleFavorite = () => {
@@ -138,19 +152,18 @@ const CouponDetailsScreen: React.FC<CouponDetailsScreenProps> = ({ id }) => {
 
   return (
     <>
-      <ModalScanner
-        onClose={() => setIsModalScannerVisible((prev) => !prev)}
-        visible={isModalScannerVisible}
-      />
-      <ModalUseCoupon
-        onContinue={() => {
-          setIsModalScannerVisible(true);
-          setIsModalVisible(false);
-        }}
-        visible={isModalVisible}
-        onClose={() => setIsModalVisible((prev) => !prev)}
+      <ModalChooseCouponMethod
+        visible={isModalChooseMethodVisible}
+        onClose={() => setIsModalChooseMethodVisible(false)}
+        onChooseManual={handleChooseManual}
+        onChooseScan={handleChooseScan}
         companyName={coupon.enterprise.name || "Sem nome"}
         benefit={coupon.benefit || "Sem benefício"}
+      />
+      <ModalScanner
+        onClose={() => setIsModalScannerVisible(false)}
+        visible={isModalScannerVisible}
+        mode={scannerMode}
       />
       <ModalUseCouponOnline
         onContinue={handleContinueUseOnlineCoupon}

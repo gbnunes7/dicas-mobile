@@ -1,5 +1,4 @@
 import useAuth from "@/src/hooks/useAuth";
-import cpfValidator from "@/src/utils/cpf-validator";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
@@ -13,7 +12,7 @@ const preLoginSchema = z.object({
     .min(1, "CPF é obrigatório")
     .min(14, "CPF inválido")
     .max(14, "CPF inválido")
-    .refine((value) => cpfValidator(value), "CPF inválido"),
+    // .refine((value) => cpfValidator(value), "CPF inválido"),
 });
 
 type PreLoginFormData = z.infer<typeof preLoginSchema>;
@@ -74,6 +73,8 @@ const PreLoginRegisterForm = () => {
         }`}
         disabled={!isValid || isFetchingUserByCpf}
         onPress={handleSubmit(handleFetch)}
+        activeOpacity={0.8}
+        style={{ minHeight: 44 }}
       >
         <Text className="text-white text-center text-xl font-bold">
           {isFetchingUserByCpf ? <ActivityIndicator color={"#fff"}/> : "CONTINUAR"}

@@ -15,7 +15,7 @@ const schema = z.object({
     .min(1, "CPF é obrigatório")
     .min(14, "CPF inválido")
     .max(14, "CPF inválido")
-    .refine((value) => cpfValidator(value), "CPF inválido"),
+    // .refine((value) => cpfValidator(value), "CPF inválido"),
 });
 
 type ForgotPasswordFormData = z.infer<typeof schema>;

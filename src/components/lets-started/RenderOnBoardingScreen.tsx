@@ -1,18 +1,19 @@
 import { OnboardingItem } from "@/src/types/onboarding";
 import { useRouter } from "expo-router";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { Dimensions, Image, Text, TouchableOpacity, View } from "react-native";
+
+const { width } = Dimensions.get('window');
 
 const RenderOnboardingScreen = ({ item }: { item: OnboardingItem }) => {
-
   const navigate = useRouter();
 
   const handleInitPreLogin = () => {
-    navigate.push("/PreLogin");
+    navigate.push("/Login");
   };
 
   return (
-    <View key={item.id} className="w-screen flex-1 items-center px-5">
-      <View className="w-[100vw] h-[30vh] relative shadow-lg">
+    <View key={item.id} style={{ width }} className="flex-1 items-center">
+      <View className="w-full h-[30vh] relative shadow-lg">
         <Image
           source={item.image}
           className="w-full h-full"
@@ -36,9 +37,14 @@ const RenderOnboardingScreen = ({ item }: { item: OnboardingItem }) => {
         </Text>
 
         {item.type === "onboarding" ? null : (
-          <TouchableOpacity className="bg-[#FF6B47] px-10 py-[15px] w-full rounded-[25px] mb-[30px] shadow-lg" onPress={handleInitPreLogin}>
+          <TouchableOpacity 
+            className="bg-[#FF6B47] px-10 py-[15px] w-full rounded-[25px] mb-[30px] shadow-lg" 
+            onPress={handleInitPreLogin}
+            activeOpacity={0.8}
+            style={{ minHeight: 44 }}
+          >
             <Text className="text-white text-xl font-bold text-center">
-              FAÇA O SEU CADASTRO
+              FAÇA O LOGIN
             </Text>
           </TouchableOpacity>
         )}

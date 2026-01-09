@@ -11,15 +11,15 @@ const schema = z.object({
   name: z.string().min(1, "Nome é obrigatório"),
   email: z.string().email("Email inválido").min(1, "Email é obrigatório"),
   cpf: z.string().min(1, "CPF é obrigatório"),
-  phone_number: z.string().min(1, "Telefone é obrigatório"),
-  birth_date: z.string().min(1, "Data de nascimento é obrigatória"),
-  cep: z.string().min(1, "CEP é obrigatório"),
-  address: z.string().min(1, "Endereço é obrigatório"),
-  city: z.string().min(1, "Cidade é obrigatória"),
-  state: z.string().min(1, "Estado é obrigatório"),
-  neighborhood: z.string().min(1, "Bairro é obrigatório"),
+  phone_number: z.string().optional(),
+  birth_date: z.string().optional(),
+  cep: z.string().optional(),
+  address: z.string().optional(),
+  city: z.string().optional(),
+  state: z.string().optional(),
+  neighborhood: z.string().optional(),
   complement: z.string().optional(),
-  address_number: z.string().min(1, "Número é obrigatório"),
+  address_number: z.string().optional(),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -53,7 +53,7 @@ const FormAbout = () => {
         email: user.email || "",
         cpf: user.cpf || "",
         phone_number: user.phone_number || "",
-        birth_date: new Date(user.birth_date).toLocaleDateString("pt-BR") || "",
+        birth_date: user.birth_date ? new Date(user.birth_date).toLocaleDateString("pt-BR") : "",
         cep: user.cep || "",
         address: user.address || "",
         city: user.city || "",
@@ -70,17 +70,24 @@ const FormAbout = () => {
   const onSubmitPersonal = async (data: FormData) => {
     const { name, email, phone_number, birth_date } = data;
 
-    const [day, month, year] = birth_date.split("/");
-    const birthDateISO = new Date(`${year}-${month}-${day}`).toISOString();
-
-    const dataToUpdate = {
+    const dataToUpdate: any = {
       name,
       email,
-      phone_number,
-      birth_date: birthDateISO,
     };
 
-     await handleUpdateUser.mutateAsync(dataToUpdate);
+    // Só adicionar telefone se preenchido
+    if (phone_number && phone_number.trim()) {
+      dataToUpdate.phone_number = phone_number;
+    }
+
+    // Só adicionar data de nascimento se preenchida
+    if (birth_date && birth_date.trim()) {
+      const [day, month, year] = birth_date.split("/");
+      const birthDateISO = new Date(`${year}-${month}-${day}`).toISOString();
+      dataToUpdate.birth_date = birthDateISO;
+    }
+
+    await handleUpdateUser.mutateAsync(dataToUpdate);
   };
 
   const onSubmitAddress = async (data: FormData) => {
@@ -94,17 +101,21 @@ const FormAbout = () => {
       address_number,
     } = data;
 
-    const dataToUpdate = {
-      cep,
-      address,
-      city,
-      state,
-      neighborhood,
-      complement,
-      address_number,
-    };
+    const dataToUpdate: any = {};
 
-    await handleUpdateUser.mutateAsync(dataToUpdate);
+    // Só adicionar campos preenchidos
+    if (cep && cep.trim()) dataToUpdate.cep = cep;
+    if (address && address.trim()) dataToUpdate.address = address;
+    if (city && city.trim()) dataToUpdate.city = city;
+    if (state && state.trim()) dataToUpdate.state = state;
+    if (neighborhood && neighborhood.trim()) dataToUpdate.neighborhood = neighborhood;
+    if (complement && complement.trim()) dataToUpdate.complement = complement;
+    if (address_number && address_number.trim()) dataToUpdate.address_number = address_number;
+
+    // Só enviar se houver pelo menos um campo preenchido
+    if (Object.keys(dataToUpdate).length > 0) {
+      await handleUpdateUser.mutateAsync(dataToUpdate);
+    }
   };
 
   return (

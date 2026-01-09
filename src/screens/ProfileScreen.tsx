@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
+import axiosInstance from "../axios";
 import {
   Heart,
   HelpCircle,
@@ -21,6 +22,7 @@ import { projectConstants } from "../utils/constants";
 
 const ProfileScreen = () => {
   const router = useRouter();
+  const { setIsLogged } = useAuth();
 
   const { whatsappNumber } = useFAQ();
 
@@ -87,11 +89,17 @@ const ProfileScreen = () => {
       label: "Deslogar",
       icon: LogOut,
       onPress: async () => {
-        router.push("/PreLogin");
+        // Remover token do axios
+        delete axiosInstance.defaults.headers.common['Authorization'];
+        // Remover do AsyncStorage
         await AsyncStorage.multiRemove([
           projectConstants.accessToken,
           projectConstants.user,
         ]);
+        // Atualizar estado
+        setIsLogged(false);
+        // Redirecionar para a tela inicial (vai mostrar onboarding)
+        router.replace("/");
       },
     },
   ];

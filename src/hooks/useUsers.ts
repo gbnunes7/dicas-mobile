@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useMutation } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { Alert } from "react-native";
+import axiosInstance from "../axios";
 import deleteAccountUser from "../services/delete-account";
 import { projectConstants } from "../utils/constants";
 
@@ -13,11 +14,14 @@ const useUsers = () => {
         return response;
       },
       onSuccess: async () => {
-        Alert.alert("Conta excluída com sucesso");
-        router.push("/PreLogin");
-
+        // Remover token do axios
+        delete axiosInstance.defaults.headers.common['Authorization'];
+        // Remover do AsyncStorage
         await AsyncStorage.removeItem(projectConstants.user);
         await AsyncStorage.removeItem(projectConstants.accessToken);
+        
+        Alert.alert("Conta excluída com sucesso");
+        router.push("/PreLogin");
       },
       onError: (error: any) => {
         Alert.alert(

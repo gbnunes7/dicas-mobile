@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, type ReactNode, useEffect, useState } from "react";
 import { User } from "../types/user";
 import { projectConstants } from "../utils/constants";
-
+import axiosInstance from "../axios";
 
 interface AuthContextProps {
   user: User | null;
@@ -10,6 +10,7 @@ interface AuthContextProps {
   isLogged: boolean;
   setIsLogged: React.Dispatch<React.SetStateAction<boolean>>;
   setToken: React.Dispatch<React.SetStateAction<string | null>>;
+  isLoading: boolean;
 }
 
 export const AuthContext = createContext<AuthContextProps | undefined>(
@@ -19,25 +20,31 @@ export const AuthContext = createContext<AuthContextProps | undefined>(
 const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLogged, setIsLogged] = useState<boolean>(false);
-
-  useEffect(() => {
-    const checkToken = async () => {
-      const token = await AsyncStorage.getItem(projectConstants.accessToken);
-      setIsLogged(!!token);
-    };
-
-    checkToken();
-  }, []);
   const [token, setToken] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
     const loadStorageData = async () => {
-      const storagedUser = await AsyncStorage.getItem(projectConstants.user);
-      const storagedToken = await AsyncStorage.getItem(projectConstants.accessToken);
+      try {
+        const storagedUser = await AsyncStorage.getItem(projectConstants.user);
+        const storagedToken = await AsyncStorage.getItem(projectConstants.accessToken);
 
-      if (storagedUser && storagedToken) {
-        setUser(JSON.parse(storagedUser));
-        setToken(storagedToken);
+        if (storagedUser && storagedToken) {
+          const parsedUser = JSON.parse(storagedUser);
+          setUser(parsedUser);
+          setToken(storagedToken);
+          setIsLogged(true);
+          
+          // Configurar token no axios para requisições futuras
+          axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${storagedToken}`;
+        } else {
+          setIsLogged(false);
+        }
+      } catch (error) {
+        console.error("Erro ao carregar dados do storage:", error);
+        setIsLogged(false);
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -46,7 +53,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <AuthContext.Provider
-      value={{ user, setUser, isLogged, setIsLogged, setToken }}
+      value={{ user, setUser, isLogged, setIsLogged, setToken, isLoading }}
     >
       {children}
     </AuthContext.Provider>

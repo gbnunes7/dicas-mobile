@@ -4,9 +4,9 @@ import { useRouter } from "expo-router";
 import { useContext, useState } from "react";
 import { Alert } from "react-native";
 import { AuthContext } from "../context";
+import axiosInstance from "../axios";
 import activateAccount from "../services/activate-account";
 import createSession from "../services/create-session";
-import createUser, { CreateUserRequest } from "../services/create-user";
 import forgotPassword from "../services/forgot-password";
 import getUserByCpf from "../services/get-user-by-cpf";
 import resetPassword from "../services/reset-password-by-token";
@@ -23,10 +23,9 @@ const useAuth = () => {
     throw new Error("useAuthContext must be used within an AuthProvider");
   }
 
-  const { user, isLogged, setIsLogged, setUser } = context;
+  const { user, isLogged, setIsLogged, setUser, isLoading, setToken } = context;
   const router = useRouter();
   const [isFetchingUserByCpf, setIsFetchingUserByCpf] = useState(false);
-  const [isRegisteringUser, setIsRegisteringUser] = useState(false);
   const [isActivatingAccount, setIsActivatingAccount] = useState(false);
   const [isCreatingSession, setIsCreatingSession] = useState(false);
   const [isForgotPassword, setIsForgotPassword] = useState(false);
@@ -43,33 +42,18 @@ const useAuth = () => {
     onSuccess: (_data, variables) => {
       router.push({ pathname: "/Login", params: { cpf: variables.cpf } });
     },
-    onError: (_data, variables) => {
-      router.push({ pathname: "/Register", params: { cpf: variables.cpf } });
+    onError: (error: any) => {
+      Alert.alert(
+        "Usuário não encontrado",
+        error?.response?.data?.message ||
+          "CPF não encontrado. Faça seu cadastro no site para continuar."
+      );
     },
     onSettled: () => {
       setIsFetchingUserByCpf(false);
     },
   });
 
-  const handleRegisterUser = useMutation({
-    mutationFn: async (data: CreateUserRequest) => {
-      setIsRegisteringUser(true);
-      const response = await createUser(data);
-      return response;
-    },
-    onSuccess: () => {},
-    onError: (error: any) => {
-      Alert.alert(
-        "Erro ao cadastrar usuário",
-        error?.response?.data?.message ||
-          "Ocorreu um erro ao cadastrar o usuário. Tente novamente mais tarde."
-      );
-      console.error("Error registering user:", error);
-    },
-    onSettled: () => {
-      setIsRegisteringUser(false);
-    },
-  });
 
   const handleActivateAccount = useMutation({
     mutationFn: async (token: string) => {
@@ -105,6 +89,9 @@ const useAuth = () => {
 
       setUser(user);
       setIsLogged(true);
+
+      // Configurar token no axios
+      axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
 
       await AsyncStorage.multiSet([
         [projectConstants.user, JSON.stringify(user)],
@@ -209,7 +196,7 @@ const useAuth = () => {
     },
     onSuccess: async (data) => {
       Alert.alert("Sucesso", "Dados do usuário atualizados com sucesso!");
-      setUser((prevUser) => ({
+      setUser((prevUser: any) => ({
         ...prevUser!,
         ...data.user,
       }));
@@ -235,8 +222,6 @@ const useAuth = () => {
   return {
     isFetchingUserByCpf,
     handleFetchUserByCpf,
-    handleRegisterUser,
-    isRegisteringUser,
     handleActivateAccount,
     isActivatingAccount,
     router,
@@ -244,6 +229,10 @@ const useAuth = () => {
     isCreatingSession,
     user,
     isLogged,
+    isLoading,
+    setUser,
+    setIsLogged,
+    setToken,
     handleForgotPassword,
     isForgotPassword,
     handleResetPasswordByToken,

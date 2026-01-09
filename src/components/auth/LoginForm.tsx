@@ -1,5 +1,5 @@
 import useAuth from "@/src/hooks/useAuth";
-import cpfValidator from "@/src/utils/cpf-validator";
+import { registerUrl } from "@/src/utils/constants";
 import { Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useLocalSearchParams } from "expo-router";
@@ -12,18 +12,18 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import * as WebBrowser from 'expo-web-browser';
 import { MaskedTextInput } from "react-native-mask-text";
 import { z } from "zod";
 import ErrorMessage from "../global-components/ErrorMessage";
-import ModalConfirmAccount from "./ModalConfirmAccount";
 
 const loginSchema = z.object({
   cpf: z
     .string()
     .min(1, "CPF é obrigatório")
     .min(14, "CPF inválido")
-    .max(20, "CPF inválido")
-    .refine((value) => cpfValidator(value), "CPF inválido"),
+    .max(20, "CPF inválido"),
+    // .refine((value) => cpfValidator(value), "CPF inválido"),
   password: z.string().min(1, "Senha é obrigatória"),
 });
 
@@ -47,25 +47,14 @@ const LoginRegisterForm = () => {
     mode: "onChange",
   });
 
-  const [isModalVisible, setIsModalVisible] = useState(false);
-
   const { isCreatingSession, handleCreateSession } = useAuth();
 
   const onCreateSession = async (data: LoginFormData) => {
-    await handleCreateSession.mutateAsync(data).catch((error) => {
-      if (error?.response?.data?.message !== "Credenciais inválidas") {
-        setIsModalVisible(true);
-      }
-    });
+    await handleCreateSession.mutateAsync(data);
   }; 
   
   return (
-    <>
-      <ModalConfirmAccount
-        modalVisible={isModalVisible}
-        setModalVisible={setIsModalVisible}
-      />
-      <View className="w-full">
+    <View className="w-full">
         <Controller
           name="cpf"
           control={control}
@@ -140,6 +129,9 @@ const LoginRegisterForm = () => {
         <TouchableOpacity
           className={`bg-[#FF6B47] rounded-full py-3 px-10 w-full mb-4 mt-4 shadow-lg ${isCreatingSession ? "opacity-50" : ""}`}
           onPress={handleSubmit(onCreateSession)}
+          disabled={isCreatingSession}
+          activeOpacity={0.8}
+          style={{ minHeight: 44 }}
         >
           <Text className="text-white text-center text-xl font-bold">
             {isCreatingSession ? (
@@ -149,15 +141,25 @@ const LoginRegisterForm = () => {
             )}
           </Text>
         </TouchableOpacity>
-        <View className="flex-row items-start w-full ml-6 mt-4">
+        <View className="flex-row items-center justify-between w-full mt-4 px-6">
           <TouchableOpacity>
             <Link href="/ForgotPassword" asChild>
               <Text className="text-[#FF6B47] font-bold">ESQUECI A SENHA</Text>
             </Link>
           </TouchableOpacity>
+         
+            <TouchableOpacity
+              onPress={async () => {
+                await WebBrowser.openBrowserAsync(registerUrl, {
+                  presentationStyle: WebBrowser.WebBrowserPresentationStyle.FORM_SHEET,
+                });
+              }}
+            >
+              <Text className="text-[#FF6B47] font-bold">CADASTRE-SE AQUI</Text>
+            </TouchableOpacity>
+          
         </View>
       </View>
-    </>
   );
 };
 

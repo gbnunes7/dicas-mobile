@@ -4,7 +4,7 @@
     "slug": "dicas-grande-tijuca-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/logo.png",
     "scheme": "dicasgrandetijuca",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -14,24 +14,24 @@
       "infoPlist": {
         "NSCameraUsageDescription": "Este aplicativo precisa acessar a câmera para que você possa tirar fotos ou escanear códigos.",
         "NSLocationWhenInUseUsageDescription": "Este aplicativo precisa acessar sua localização para fornecer recomendações locais.",
-        "UIBackgroundModes": ["remote-notification", "remote-notification"],
+        "UIBackgroundModes": ["remote-notification"],
         "ITSAppUsesNonExemptEncryption": false
       },
       "entitlements": {
         "aps-environment": "development",
         "com.apple.security.application-groups": [
-          "group.com.dicasgrandetijuca.onesignal",
           "group.com.dicasgrandetijuca.onesignal"
         ]
       }
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "foregroundImage": "./assets/images/logo.png",
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.dicasgrandetijuca"
+      "package": "com.dicasgrandetijuca",
+      "permissions": ["CAMERA"]
     },
     "web": {
       "bundler": "metro",
@@ -40,26 +40,22 @@
     },
     "plugins": [
       "expo-router",
-      [
-        "expo-splash-screen",
-        {
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
-          "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
-        }
-      ],
-      [
-        "onesignal-expo-plugin",
-        {
-          "mode": "development"
-        }
-      ]
+      ["expo-splash-screen", {
+        "image": "./assets/images/logo.png",
+        "imageWidth": 200,
+        "resizeMode": "contain",
+        "backgroundColor": "#ffffff"
+      }],
+      "expo-web-browser",
+      "expo-camera",
+      ["onesignal-expo-plugin", { "mode": "development" }]
     ],
     "extra": {
-       "apiUrl": "https://dicas-grande-tijuca.onrender.com/api/v1/",
-      // "apiUrl": "http://192.168.1.64:3333/api/v1",
-      "urlUseTerms": "https://example.com/use-terms",
+      "apiUrl": "https://teste.servegame.com/api/v1",
+      "urlUseTerms": "https://teste.servegame.com/use-terms",
+      "privacyPolicyUrl": "https://teste.servegame.com/privacy-policy",
+      "registerUrl": "https://teste.servegame.com/register",
+      "subscriptionUrl": "https://teste.servegame.com/dashboard",
       "oneSignalAppId": "a2c332b9-f814-4d24-933a-1d11870d5933",
       "router": {},
       "eas": {
@@ -83,8 +79,6 @@
         "projectId": "24dac205-528f-4582-b3eb-f2fde86ecf3d"
       }
     },
-    "experiments": {
-      "typedRoutes": true
-    }
+    "experiments": { "typedRoutes": true }
   }
 }

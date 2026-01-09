@@ -1,7 +1,6 @@
 export interface User {
   id: number;
   name: string;
-  is_plan_active: boolean;
   email: string;
   cpf: string;
   password_hash: string;
@@ -23,4 +22,9 @@ export interface User {
   savings_balance: number;
   createdAt: string;
   updatedAt: string;
+  // Campos de plano (integração CAKTO)
+  is_plan_active: boolean;
+  plan_period?: 'MONTHLY' | 'YEARLY' | null;
+  plan_expires_at?: string | null;
+  cakto_subscription_id?: string | null;
 }

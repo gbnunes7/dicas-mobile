@@ -22,6 +22,9 @@ import { CouponListResponse } from "../services/get-coupons";
 const CouponsScreen = () => {
   const [search, setSearch] = useState<string>("");
   const { user } = useAuth();
+  
+  // Verifica status do plano direto do backend (user.is_plan_active)
+  const isPlanActive = user?.is_plan_active ?? false;
   const { useCategoriesQuery } = useCoupons();
   const { data, isLoading } = useCategoriesQuery();
   const categories = data?.categories;
@@ -124,6 +127,8 @@ const CouponsScreen = () => {
             keyExtractor={(item) => item.id.toString()}
             horizontal
             showsHorizontalScrollIndicator={false}
+            scrollEnabled={true}
+            nestedScrollEnabled={true}
             renderItem={({ item }) => (
               <CategoryItem
                 iconName={item.icon}
@@ -147,6 +152,8 @@ const CouponsScreen = () => {
           keyExtractor={(item) => item.id.toString()}
           horizontal
           showsHorizontalScrollIndicator={false}
+          scrollEnabled={true}
+          nestedScrollEnabled={true}
           renderItem={({ item }) => (
             <FilterChip
               label={item.label}
@@ -168,42 +175,47 @@ const CouponsScreen = () => {
           <ActivityIndicator size="large" color="#FF6B47" />
         </View>
       ) : (
-        <FlatList
-          showsVerticalScrollIndicator={false}
-          data={filteredCoupons}
-          keyboardShouldPersistTaps="handled"
-          keyExtractor={(item) => item.id.toString()}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              onPress={() => {
-                if (!user?.is_plan_active)
-                  return Alert.alert(
-                    "Atenção",
-                    "Você precisa ser um membro ativo para acessar os cupons.",
-                    [{ text: "OK" }]
-                  );
-                router.push({
-                  pathname: "/CouponsDetail",
-                  params: { id: item.id.toString() },
-                });
-              }}
-            >
-              <DiscountCard
-                benefit={item.benefit}
-                discount={item.discount!}
-                title={item.enterprise.name}
-                typeDiscount={item.type_discount}
-                logo={item.enterprise.image_url || ""}
-                typeOfBenefit={item.type_benefit}
-              />
-            </TouchableOpacity>
-          )}
-          ListEmptyComponent={() => (
-            <View className="items-center justify-center h-20">
-              <Text className="text-gray-500">Nenhum cupom encontrado</Text>
-            </View>
-          )}
-        />
+        <View className="flex-1">
+          <FlatList
+            showsVerticalScrollIndicator={false}
+            data={filteredCoupons}
+            keyboardShouldPersistTaps="handled"
+            keyExtractor={(item) => item.id.toString()}
+            scrollEnabled={true}
+            nestedScrollEnabled={true}
+            contentContainerStyle={{ paddingBottom: 20 }}
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                onPress={() => {
+                  if (!isPlanActive)
+                    return Alert.alert(
+                      "Atenção",
+                      "Você precisa ser um membro ativo para acessar os cupons.",
+                      [{ text: "OK" }]
+                    );
+                  router.push({
+                    pathname: "/CouponsDetail",
+                    params: { id: item.id.toString() },
+                  });
+                }}
+              >
+                <DiscountCard
+                  benefit={item.benefit}
+                  discount={item.discount!}
+                  title={item.enterprise.name}
+                  typeDiscount={item.type_discount}
+                  logo={item.enterprise.image_url || ""}
+                  typeOfBenefit={item.type_benefit}
+                />
+              </TouchableOpacity>
+            )}
+            ListEmptyComponent={() => (
+              <View className="items-center justify-center h-20">
+                <Text className="text-gray-500">Nenhum cupom encontrado</Text>
+              </View>
+            )}
+          />
+        </View>
       )}
     </MainContainer>
   );

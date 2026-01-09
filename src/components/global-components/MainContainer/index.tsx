@@ -4,6 +4,7 @@ import {
 	Platform,
 	ScrollView,
 	TouchableWithoutFeedback,
+	View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -17,28 +18,34 @@ const MainContainer: React.FC<MainContainerProps> = ({
   scrollEnabled,
 }) => {
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        className="flex-1"
-      >
-        {scrollEnabled ? (
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      className="flex-1"
+    >
+      {scrollEnabled ? (
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
           <ScrollView
             showsVerticalScrollIndicator={false}
             style={{ backgroundColor: "#fff" }}
             contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 48 }}
+            nestedScrollEnabled={true}
+            keyboardShouldPersistTaps="handled"
           >
             <SafeAreaView className="flex-1 p-8 bg-white">
               {children}
             </SafeAreaView>
           </ScrollView>
-        ) : (
-          <SafeAreaView className="flex-1 p-8 bg-white">
-            {children}
-          </SafeAreaView>
-        )}
-      </KeyboardAvoidingView>
-    </TouchableWithoutFeedback>
+        </TouchableWithoutFeedback>
+      ) : (
+        <SafeAreaView className="flex-1 p-8 bg-white">
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+            <View className="flex-1" pointerEvents="box-none">
+              {children}
+            </View>
+          </TouchableWithoutFeedback>
+        </SafeAreaView>
+      )}
+    </KeyboardAvoidingView>
   );
 };
 

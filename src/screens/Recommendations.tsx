@@ -81,6 +81,9 @@ const RecommendationsScreen = () => {
             )}
             contentContainerStyle={{ paddingBottom: 20 }}
             showsVerticalScrollIndicator={false}
+            scrollEnabled={true}
+            nestedScrollEnabled={true}
+            keyboardShouldPersistTaps="handled"
             ListEmptyComponent={
               <NoDataCard
                 userName={userName!}
